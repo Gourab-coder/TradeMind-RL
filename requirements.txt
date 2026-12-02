@@ -1,0 +1,37 @@
+
+# Data collection and processing
+yfinance
+pandas
+numpy
+
+# Financial technical indicators
+ta
+
+# Data visualization
+matplotlib
+seaborn
+plotly
+
+# Machine learning
+scikit-learn
+
+# Reinforcement learning
+gymnasium
+stable-baselines3
+torch
+
+# Experiment tracking
+tensorboard
+
+# Dashboard
+streamlit
+
+# Testing
+pytest
+
+# Configuration
+pyyaml
+
+# Notebook support
+jupyter
+ipykernel

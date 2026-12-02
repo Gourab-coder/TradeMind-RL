@@ -1,0 +1,100 @@
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment variables
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Raw and processed datasets
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Trained models
+models/*
+!models/q_learning/.gitkeep
+!models/dqn/.gitkeep
+
+# Results and logs
+results/logs/*
+results/plots/*
+!results/logs/.gitkeep
+!results/plots/.gitkeep
+
+# TensorBoard
+runs/
+logs/
+
+# Temporary files
+*.tmp
+*.log
+```
+
+This keeps your repository clean. Later, you can upload a small sample dataset or selected results separately if you want others to reproduce your experiments.
+
+# 8. Create config.yaml
+
+Instead of hardcoding stock symbols, initial capital and training parameters in multiple Python files, we will maintain them in one configuration file.
+
+Open `config/config.yaml`:
+
+<CodeBlock language="yaml" editable>
+project:
+  name: "TradeMind RL"
+  version: "1.0.0"
+
+market:
+  ticker: "RELIANCE.NS"
+  start_date: "2015-01-01"
+  end_date: "2025-12-31"
+  interval: "1d"
+
+portfolio:
+  initial_balance: 100000
+  transaction_cost: 0.001
+  slippage: 0.0005
+  shares_per_trade: 1
+
+data:
+  train_start: "2015-01-01"
+  train_end: "2021-12-31"
+  validation_start: "2022-01-01"
+  validation_end: "2023-12-31"
+  test_start: "2024-01-01"
+  test_end: "2025-12-31"
+
+q_learning:
+  learning_rate: 0.1
+  discount_factor: 0.95
+  epsilon: 1.0
+  epsilon_decay: 0.995
+  epsilon_min: 0.01
+  episodes: 100
+
+dqn:
+  learning_rate: 0.0001
+  buffer_size: 50000
+  batch_size: 64
+  gamma: 0.99
+  total_timesteps: 50000
