@@ -19,7 +19,7 @@ class TradingEnvironment(gym.Env):
 
     def __init__(self, data, feature_columns, initial_capital=100_000,
                  transaction_cost=0.001, start_idx=0, end_idx=None,
-                 render_mode=None):
+                 render_mode=None, portfolio_mode="legacy"):
         super().__init__()
         self.data = data.copy()
         self.dates = pd.DatetimeIndex(data.index)
@@ -29,6 +29,9 @@ class TradingEnvironment(gym.Env):
         self.start_idx = int(start_idx)
         self.end_idx = len(data)-1 if end_idx is None else int(end_idx)
         self.render_mode = render_mode
+        if portfolio_mode not in ("legacy", "allocation"):
+            raise ValueError("Unknown portfolio mode")
+        self.portfolio_mode = portfolio_mode
         if not (0 <= self.start_idx < self.end_idx < len(data)):
             raise ValueError('Invalid episode boundaries')
         if not (self.initial_capital > 0 and 0 <= self.transaction_cost < 1):
@@ -52,10 +55,20 @@ class TradingEnvironment(gym.Env):
 
     def _get_observation(self):
         equity = self._value()
+        if self.portfolio_mode == "allocation":
+            allocation = np.array([self.cash / equity, float(self.shares > 0),
+                                   self.closes[self.current_idx] / equity], dtype=np.float32)
+            return np.concatenate([self.features[self.current_idx], allocation])
         return np.concatenate([self.features[self.current_idx], np.array([
             self.cash/self.initial_capital,
             self.shares*self.closes[self.current_idx]/self.initial_capital,
             equity/self.initial_capital], dtype=np.float32)])
+
+    def action_mask(self):
+        # Only use information available at the current close.
+        # BUY can still fail if the next opening price gaps upward.
+        return np.array([True, self.cash >= self.closes[self.current_idx] *
+                         (1 + self.transaction_cost), self.shares > 0], dtype=bool)
 
     def _info(self, fee=0., dividend=0.):
         return dict(date=self.dates[self.current_idx], cash=self.cash, shares=self.shares,
