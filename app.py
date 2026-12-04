@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 DATA_FILE = ROOT / "data" / "processed" / "RELIANCE_NS_FEATURES.csv"
 MODEL_DIR = ROOT / "models"
 EVALUATION_DIR = MODEL_DIR / "evaluation_v2"
