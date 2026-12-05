@@ -11,12 +11,30 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent
 DATA_FILE = ROOT / "data" / "processed" / "RELIANCE_NS_FEATURES.csv"
 MODEL_DIR = ROOT / "models"
-EVALUATION_DIR = MODEL_DIR / "evaluation_v2"
 Q_LEARNING_DIR = MODEL_DIR / "q_learning"
-DQN_DIR = MODEL_DIR / "dqn_v2"
+
+
+def find_artifact_dir(candidates, required_files):
+    """Choose the newest available artifact directory with all required files."""
+    for candidate in candidates:
+        if all((candidate / filename).is_file() for filename in required_files):
+            return candidate
+    return candidates[0]
+
+
+EVALUATION_DIR = find_artifact_dir(
+    [MODEL_DIR / name for name in ("evaluation_v3", "evaluation", "evaluation_v2")],
+    ("performance_metrics.csv", "equity_curves.csv", "drawdown_curves.csv"),
+)
+DQN_DIR = find_artifact_dir(
+    [MODEL_DIR / name for name in ("dqn_v3", "dqn", "dqn_v2")],
+    ("config.json",),
+)
 
 STRATEGY_FILES = {
     "Tabular Q-Learning": "q_learning",
+    "Original DQN v2": "dqn_v2",
+    "Risk-managed DQN v3": "dqn_v3",
     "DQN": "dqn",
     "Buy-and-Hold": "buy_and_hold",
     "Random Trading": "random_trading",
@@ -24,6 +42,8 @@ STRATEGY_FILES = {
 }
 STRATEGY_COLORS = {
     "Tabular Q-Learning": "#a78bfa",
+    "Original DQN v2": "#64748b",
+    "Risk-managed DQN v3": "#34d399",
     "DQN": "#38bdf8",
     "Buy-and-Hold": "#34d399",
     "Random Trading": "#fbbf24",
@@ -298,7 +318,12 @@ if page == "Overview":
         "their historical benchmarks, and the market features behind each decision.",
     )
 
-    dqn_row = metrics.loc["DQN"] if "DQN" in metrics.index else pd.Series(dtype=float)
+    dqn_name = (
+        "Risk-managed DQN v3"
+        if "Risk-managed DQN v3" in metrics.index
+        else "DQN"
+    )
+    dqn_row = metrics.loc[dqn_name] if dqn_name in metrics.index else pd.Series(dtype=float)
     benchmark_row = (
         metrics.loc["Buy-and-Hold"]
         if "Buy-and-Hold" in metrics.index
@@ -317,7 +342,11 @@ if page == "Overview":
     cards = st.columns(4)
     cards[0].metric("Strategies", len(available_strategies))
     cards[1].metric("Evaluation sessions", total_days)
-    cards[2].metric("DQN return", percentage(return_value), f"{return_gap:+.1f} pts vs. buy-and-hold")
+    cards[2].metric(
+        f"{dqn_name} return",
+        percentage(return_value),
+        f"{return_gap:+.1f} pts vs. buy-and-hold",
+    )
     cards[3].metric("Highest historical return", best_strategy)
 
     left, right = st.columns([1.65, 1])

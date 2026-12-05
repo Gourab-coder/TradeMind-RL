@@ -1,10 +1,10 @@
 # TradeMind RL
 
-An educational reinforcement learning project for researching daily stock trading strategies on historical Reliance Industries data (`RELIANCE.NS`). It brings together market data collection, technical feature engineering, a custom trading environment, Q-Learning and Double DQN agents, historical evaluation, and an interactive Streamlit dashboard.
+TradeMind RL is an educational reinforcement learning project for studying daily trading strategies on Reliance Industries (`RELIANCE.NS`). It walks through market data collection, feature engineering, a custom Gymnasium trading environment, tabular Q-Learning, a risk-aware Double DQN agent, and historical strategy evaluation. A Streamlit dashboard provides an interactive view of the results.
 
-> This project is for research and education. Historical results do not guarantee future performance and are not investment advice.
+> **Research and education only.** Historical performance does not guarantee future results. This project is not investment advice.
 
-## Project overview
+## Project at a glance
 
 | Setting | Value |
 | --- | --- |
@@ -15,114 +15,103 @@ An educational reinforcement learning project for researching daily stock tradin
 | Actions | Hold, buy, sell |
 | Transaction cost | 0.1% per transaction |
 
-The agents act in a simulated market using historical prices and engineered technical features. Trades execute at the next session’s open, and portfolios are valued at the session close. The evaluation compares learned policies with buy-and-hold, random trading, and a cash-only baseline.
+Agents use historical prices and technical indicators in a long-only market simulator. Trades execute at the next session's open, and portfolios are valued at the session close. The evaluation notebook compares learned policies with buy-and-hold, an SMA 20/50 crossover, random trading, and a cash-only baseline.
 
-## Strategy results
+## Notebook figures
 
-These are the saved historical test results for 2024–2025. The test period was inspected during development, so treat the figures as a project demonstration rather than a fresh blind evaluation.
+The charts below are embedded from the saved outputs of the data collection and evaluation notebooks.
 
-| Strategy | Total return | Sharpe ratio | Maximum drawdown | Transactions |
-| --- | ---: | ---: | ---: | ---: |
-| Tabular Q-Learning | 4.68% | 0.62 | 2.23% | 10 |
-| Double DQN | 21.23% | 0.65 | 20.44% | 98 |
-| Buy-and-Hold | 21.82% | 0.59 | 26.74% | 1 |
-| Random Trading | -12.54% | -0.37 | 34.06% | 161 |
-| Cash-Only | 0.00% | — | 0.00% | 0 |
+### Reliance Industries: historical closing price
 
-## Visualizations
+![Historical closing price of Reliance Industries](assets/reliance-historical-close.png)
 
-The figures below are exported from the saved outputs of the project notebooks.
+### Daily trading volume
 
-### Historical Reliance closing price
+![Daily trading volume for Reliance Industries](assets/reliance-volume.png)
 
-![Reliance Industries historical closing price from 2015 to 2025](assets/reliance-historical-close.png)
+### Portfolio value by strategy
 
-### Test-period portfolio comparison
+![Portfolio equity curves for the evaluated strategies](assets/strategy-equity-curves.png)
 
-![Portfolio value comparison for the evaluated strategies](assets/strategy-equity-curves.png)
-
-### Portfolio drawdown comparison
+### Portfolio drawdowns
 
 ![Drawdown comparison for the evaluated strategies](assets/strategy-drawdowns.png)
 
-### Q-Learning training rewards
+## Evaluation snapshot
 
-![Q-Learning episode rewards and 10-episode moving average](assets/q-learning-training-rewards.png)
+The following historical development results are saved in `models/evaluation_v3/` for 2024–2025. This period was inspected during development, so these figures are research comparisons rather than a fresh blind test.
 
-## Strategies
+| Strategy | Mean return | Mean Sharpe | Mean maximum drawdown |
+| --- | ---: | ---: | ---: |
+| Risk-aware DQN v3, three seeds | 5.60% | 0.41 | 8.65% |
+| Risk-aware Q-Learning, three seeds | 3.00% | 0.25 | 13.38% |
+| SMA 20/50 crossover | 29.09% | 0.94 | 18.40% |
+| Buy-and-hold | 21.82% | 0.59 | 26.74% |
+| Cash-only | 0.00% | — | 0.00% |
 
-- **Tabular Q-Learning** discretizes RSI, price trend, MACD momentum, daily return, and position state, then learns action values in a Q-table.
-- **Double DQN** uses a neural network and replay buffer to learn from market and portfolio observations. Multiple seeds are trained, with a checkpoint selected using validation results.
-- **Buy-and-Hold** buys at the start of the evaluation period and holds the position.
-- **Random Trading** selects actions randomly as a reference baseline.
-- **Cash-Only** holds cash throughout the period.
+The notebook experiments cover:
 
-## Technology stack
-
-- **Python** for project logic and analysis
-- **Pandas** and **NumPy** for data processing
-- **yfinance** for historical market data collection
-- **Gymnasium** for the custom trading environment
-- **PyTorch** for the Double DQN agent
-- **Matplotlib** and **Plotly** for charts
-- **Streamlit** for the interactive dashboard
-- **Jupyter** for the project notebooks
-- **scikit-learn**, **ta**, and **Stable-Baselines3** for the broader ML and indicator toolkit
+- **Tabular Q-Learning**, which discretizes RSI, price trend, MACD momentum, daily return, and position state.
+- **Risk-aware Double DQN**, with replay learning, allocation limits, risk-aware observations, holding controls, cooldowns, optional trailing exits, and drawdown and turnover penalties.
+- **Reference strategies:** buy-and-hold, SMA crossover, random trading, and cash-only.
 
 ## Project structure
 
 ```text
 TradeMind RL/
-├── app.py                         # Streamlit dashboard
-├── assets/                        # Notebook figures used in this README
+├── app.py
+├── assets/                         # Figures exported from notebook outputs
 ├── data/
-│   ├── raw/                       # Downloaded historical market data
-│   └── processed/                 # Feature-engineered market data
+│   ├── raw/
+│   └── processed/
 ├── models/
-│   ├── q_learning/                # Q-table, configuration, training history
-│   ├── dqn_v2/                    # DQN weights, configuration, training history
-│   └── evaluation_v2/             # Metrics, equity curves, trades, and actions
-├── Notebooks/                    # Data, environment, training, and evaluation
-├── src/                           # Reusable trading environment
+│   ├── q_learning_v3/
+│   ├── dqn_v3/
+│   └── evaluation_v3/
+├── Notebooks/
+├── src/
+│   ├── trading_env.py
+│   └── risk_research.py
 ├── requirements.txt
 └── README.md
 ```
 
-## Run the Streamlit dashboard
+## Setup and dashboard
 
-Open PowerShell in the project root and create an environment, install the dependencies, then launch the app:
+From the project root in PowerShell, create an environment and install dependencies:
 
 ```powershell
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+```
+
+Launch the dashboard:
+
+```powershell
 streamlit run app.py
 ```
 
-If the virtual environment is already set up, launch without activating it:
-
-```powershell
-.\venv\Scripts\python.exe -m streamlit run app.py
-```
-
-Streamlit prints a local URL in the terminal. Open that URL in your browser. The dashboard reads the processed dataset and evaluation artifacts from `data/` and `models/`.
-
 ## Run the notebooks
 
-The notebooks document the workflow from raw market data to evaluation:
+Run the notebooks in order:
 
 1. `Notebooks/01_Data_Collection.ipynb` — collect and inspect historical data.
-2. `Notebooks/02_Preprocessing_Features.ipynb` — clean the data and create technical features.
-3. `Notebooks/03_Trading_Environment.ipynb` — inspect and validate the market simulator.
-4. `Notebooks/04_Tabular_Q_Learning.ipynb` — train and evaluate the Q-Learning agent.
-5. `Notebooks/05_DQN_Agent.ipynb` — train the Double DQN agent.
-6. `Notebooks/06_Evaluation_Benchmarking.ipynb` — compare strategies and save evaluation artifacts.
+2. `Notebooks/02_Preprocessing_Features.ipynb` — create engineered features.
+3. `Notebooks/03_Trading_Environment.ipynb` — validate the environment and risk controls.
+4. `Notebooks/04_Tabular_Q_Learning.ipynb` — train the tabular baseline.
+5. `Notebooks/05_DQN_Agent.ipynb` — train and save the risk-aware DQN v3 artifacts.
+6. `Notebooks/06_Evaluation_Benchmarking.ipynb` — evaluate the agents and benchmark strategies.
 
 Start Jupyter from the project root:
 
 ```powershell
 jupyter lab
 ```
+
+## Technology
+
+Python, Pandas, NumPy, yfinance, Gymnasium, PyTorch, Matplotlib, Plotly, Streamlit, Jupyter, scikit-learn, `ta`, and Stable-Baselines3.
 
 ## Contact
 
