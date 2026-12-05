@@ -1,0 +1,3 @@
+Strategy,Strategy_Return_Pct,Benchmark_Return_Pct,Excess_Return_Pct_Points,Portfolio_Value_Difference,Drawdown_Difference_Pct_Points,Outperformed_Benchmark
+Tabular Q-Learning,2.1762128608398434,21.82017185546876,-19.643958994628917,-19643.958994628905,-24.221907070890158,False
+DQN,7.673776288574197,21.82017185546876,-14.146395566894565,-14146.395566894556,-19.082692741208817,False

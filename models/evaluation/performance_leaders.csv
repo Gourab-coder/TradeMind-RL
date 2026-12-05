@@ -1,0 +1,9 @@
+Performance_Category,Strategy,Value
+Highest Total Return,Buy-and-Hold,21.82017185546876
+Highest CAGR,Buy-and-Hold,10.37963657385128
+Highest Sharpe Ratio,DQN,0.5870216465098174
+Highest Sortino Ratio,DQN,0.963890024717601
+Highest Calmar Ratio,DQN,0.4920098538073341
+Lowest Maximum Drawdown,Cash-Only,0.0
+Lowest Volatility,Cash-Only,0.0
+Lowest Transaction Costs,Cash-Only,0.0

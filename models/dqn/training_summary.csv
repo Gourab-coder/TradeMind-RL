@@ -1,0 +1,2 @@
+Episodes,Training_Time_Seconds,Total_Environment_Steps,Total_Optimization_Steps,Mean_Return_Pct,Best_Return_Pct,Worst_Return_Pct,Final_Return_Pct,Final_Mean_Loss
+100,78.28905110002961,167800,41701,3147.6392536492103,7715.298564987637,-49.35314817470062,7239.036074317364,9.886720617942046e-05

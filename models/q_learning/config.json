@@ -1,0 +1,66 @@
+{
+    "algorithm": "Tabular Q-Learning",
+    "ticker": "RELIANCE.NS",
+    "hyperparameters": {
+        "alpha": 0.1,
+        "gamma": 0.99,
+        "epsilon_start": 1.0,
+        "epsilon_min": 0.05,
+        "epsilon_decay": 0.97,
+        "episodes": 150,
+        "seed": 42
+    },
+    "state_config": {
+        "rsi_low": 30,
+        "rsi_high": 70,
+        "return_low": -0.01,
+        "return_high": 0.01,
+        "state_dimensions": [
+            3,
+            2,
+            2,
+            3,
+            2
+        ]
+    },
+    "state_order": [
+        "RSI_14",
+        "Close_vs_SMA_20",
+        "MACD_Histogram",
+        "Daily_Return",
+        "Stock_Position"
+    ],
+    "state_encoding": "numpy.ravel_multi_index",
+    "feature_columns": [
+        "Daily_Return",
+        "Log_Return",
+        "SMA_20",
+        "SMA_50",
+        "EMA_12",
+        "EMA_26",
+        "RSI_14",
+        "MACD",
+        "MACD_Signal",
+        "MACD_Histogram",
+        "BB_Width",
+        "BB_Percent_B",
+        "Volatility_20",
+        "Annualized_Volatility_20",
+        "Relative_Volume",
+        "Log_Volume"
+    ],
+    "action_mapping": {
+        "0": "HOLD",
+        "1": "BUY",
+        "2": "SELL"
+    },
+    "evaluation_policy": "argmax_first_maximum",
+    "initial_capital": 100000,
+    "transaction_cost": 0.001,
+    "train_start": "2015-01-01",
+    "train_end": "2021-12-31",
+    "validation_start": "2022-01-01",
+    "validation_end": "2023-12-31",
+    "test_start": "2024-01-01",
+    "test_end": "2025-12-31"
+}

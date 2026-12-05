@@ -33,8 +33,19 @@ data/processed/*
 
 # Trained models
 models/*
-!models/q_learning/.gitkeep
-!models/dqn/.gitkeep
+
+# Allow evaluation results
+!models/evaluation/
+!models/evaluation/**
+
+# Allow trained model files
+!models/dqn/
+!models/dqn/**
+!models/q_learning/
+!models/q_learning/**
+
+# Allow environment configuration
+!models/trading_environment_config.json
 
 # Results and logs
 results/logs/*

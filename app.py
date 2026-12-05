@@ -22,14 +22,8 @@ def find_artifact_dir(candidates, required_files):
     return candidates[0]
 
 
-EVALUATION_DIR = find_artifact_dir(
-    [MODEL_DIR / name for name in ("evaluation_v3", "evaluation", "evaluation_v2")],
-    ("performance_metrics.csv", "equity_curves.csv", "drawdown_curves.csv"),
-)
-DQN_DIR = find_artifact_dir(
-    [MODEL_DIR / name for name in ("dqn_v3", "dqn", "dqn_v2")],
-    ("config.json",),
-)
+EVALUATION_DIR = MODEL_DIR / "evaluation"
+DQN_DIR = MODEL_DIR / "dqn"
 
 STRATEGY_FILES = {
     "Tabular Q-Learning": "q_learning",
